@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Davinci Automation Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Pretendard Font -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css" />
+    <!-- Playfair Display (For Logo) -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Pretendard', sans-serif; background-color: #f1f5f9; color: #0f172a; }
+        
+        /* Glassmorphism Classes */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.03);
+        }
+
+        /* 탭 애니메이션 */
+        .tab-content { display: none; animation: fadeIn 0.3s ease-out forwards; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 스크롤바 숨기기 (가로 스크롤 캐러셀용) */
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 세련된 스크롤바 (메인 컨텐츠) */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Custom Input Rings */
+        input:focus, textarea:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+            border-color: #3b82f6;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden selection:bg-blue-200">
+
+    <!-- ── 1. Sidebar (좌측 네비게이션) ── -->
+    <aside class="w-64 bg-white border-r border-slate-200 flex flex-col z-20 flex-shrink-0 relative overflow-y-auto hide-scroll">
+        <!-- Logo -->
+        <div class="p-6 pb-2">
+            <h1 class="text-slate-900 flex flex-col" style="font-family: 'Playfair Display', serif;">
+                <span class="text-[28px] font-semibold" style="letter-spacing: -0.02em;">Studio Davinci</span>
+                <span class="text-[14px] font-semibold text-right" style="margin-top: -6px; letter-spacing: 0.02em;">Since1994</span>
+            </h1>
+            <p class="text-[10px] text-slate-400 mt-3 font-medium tracking-widest uppercase border-t border-slate-100 pt-3">AI Automation Hub</p>
+        </div>
+
+        <!-- Menu Items -->
+        <nav class="flex-1 px-4 py-6 space-y-1">
+            <button onclick="switchTab('home')" id="nav-home" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-xl text-blue-600 bg-blue-50 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                개요 (Overview)
+            </button>
+            <button onclick="switchTab('studio')" id="nav-studio" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl text-slate-600 hover:bg-slate-50 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                AI 스튜디오
+            </button>
+            <button onclick="switchTab('knowledge')" id="nav-knowledge" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl text-slate-600 hover:bg-slate-50 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                지식 베이스
+            </button>
+            <button onclick="switchTab('publish')" id="nav-publish" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl text-slate-600 hover:bg-slate-50 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
+                발행 및 포스팅
+            </button>
+        </nav>
+
+        <!-- System Status -->
+        <div class="p-6 border-t border-slate-100">
+            <div class="flex items-center gap-2 text-xs font-semibold text-emerald-600 bg-emerald-50 px-3 py-2 rounded-lg">
+                <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                Agent System Online
+            </div>
+            <div class="mt-4 text-[11px] text-slate-400 text-center">Version 2.0.0</div>
+        </div>
+    </aside>
+
+    <!-- ── 2. Main Content Area ── -->
+    <main class="flex-1 overflow-y-auto relative w-full">
+        <!-- 배경 장식 (Glow / Blur) -->
+        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-400/20 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-purple-400/20 rounded-full blur-[120px] pointer-events-none"></div>
+
+        <!-- ──────────────────────────────────────────────────────────
+             TAB: 개요 (Home)
+             ────────────────────────────────────────────────────────── -->
+        <section id="tab-home" class="tab-content active p-8 md:p-12 max-w-6xl mx-auto space-y-8 relative z-10">
+            <header>
+                <h2 class="text-3xl font-bold tracking-tight text-slate-900">환영합니다, 다빈치 매니저님! 👋</h2>
+                <p class="text-slate-500 mt-2">SNS 자동화 시스템이 완벽하게 준비되었습니다. 오늘 어떤 콘텐츠를 만들어 볼까요?</p>
+            </header>
+
+            <!-- 통계 카드 & 퀵 액션 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- 퀵 액션 카드 -->
+                <div class="md:col-span-2 glass-panel rounded-2xl p-8 flex flex-col sm:flex-row justify-between items-center gap-6 border-blue-100">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-1">빠른 생성 스튜디오</h3>
+                        <p class="text-sm text-slate-500 mb-4">단어 몇 개나 주제만 입력하면, AI가 풀블리드 카드뉴스를 디자인합니다.</p>
+                        <button onclick="switchTab('studio')" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl font-medium transition-all shadow-lg shadow-blue-500/30">
+                            ✨ 새 카드뉴스 생성하기
+                        </button>
+                    </div>
+                    <!-- 장식용 이미지 (트렌디한 3D 느낌 또는 그래픽) -->
+                    <div class="w-32 h-32 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center shrink-0 border border-white">
+                        <span class="text-4xl">🎨</span>
+                    </div>
+                </div>
+                
+                <!-- 지표 분석 -->
+                <div class="glass-panel rounded-2xl p-6 flex flex-col justify-center">
+                    <h3 class="text-sm font-semibold text-slate-500 mb-4">API 지표 현황</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-end">
+                            <span class="text-sm font-medium text-slate-600">이번 달 생성 수</span>
+                            <span class="text-2xl font-bold text-slate-900">42<span class="text-sm font-normal text-slate-400">장</span></span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-blue-500 w-[60%] rounded-full"></div>
+                        </div>
+                        <div class="flex justify-between items-end pt-2">
+                            <span class="text-sm font-medium text-slate-600">Instagram 업로드</span>
+                            <span class="text-2xl font-bold text-slate-900">12<span class="text-sm font-normal text-slate-400">건</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 최근 작업 갤러리 힌트 -->
+            <div class="pt-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-slate-800">최근 생성된 카드뉴스</h3>
+                    <button onclick="switchTab('studio')" class="text-sm font-medium text-blue-600 hover:underline">갤러리 보기</button>
+                </div>
+                <!-- 갤러리 컨테이너: JS에서 프리뷰 로드됨 -->
+                <div id="home-recent-cards" class="flex gap-4 overflow-x-auto hide-scroll pb-4 snap-x pr-8">
+                    <!-- Cards will be injected here -->
+                    <div class="text-sm text-slate-400 py-8">아직 불러온 카드가 없거나, 생성된 카드가 없습니다. AI 스튜디오를 이용해보세요.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ──────────────────────────────────────────────────────────
+             TAB: AI 스튜디오 (Studio)
+             ────────────────────────────────────────────────────────── -->
+        <section id="tab-studio" class="tab-content p-8 md:p-12 max-w-6xl mx-auto space-y-8 relative z-10">
+            <header>
+                <h2 class="text-3xl font-bold tracking-tight text-slate-900">🎨 AI 카드뉴스 스튜디오</h2>
+                <p class="text-slate-500 mt-2">에이전트에게 텍스트 힌트를 주어 5장 분량의 프리미엄 매거진 템플릿을 자동 생성하세요.</p>
+            </header>
+
+            <!-- 입력 영역 -->
+            <div class="glass-panel rounded-2xl p-8 max-w-2xl border-white/60">
+                <label class="block text-sm font-semibold text-slate-800 mb-2">어떤 내용으로 발행할까요?</label>
+                <textarea id="topic-input" rows="3" placeholder="예: 핸드폰 속에 잠들어 있는 오래된 가족 흑백 사진을 디지털로 복원하는 가치와 스튜디오 다빈치만의 기술력 강조"
+                    class="w-full p-4 border border-slate-200 rounded-xl text-slate-700 bg-white/50 focus:bg-white transition-colors resize-none mb-4"
+                    onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); startGenerate(); }"></textarea>
+                
+                <div class="flex justify-end">
+                    <button id="btn-generate" onclick="startGenerate()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-8 py-3 rounded-xl font-medium transition-all shadow-lg shadow-indigo-500/25 flex items-center gap-2">
+                        <span>✨ 마법처럼 생성하기</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 결과 영역 (수평 스크롤 캐러셀) -->
+            <div id="studio-results-container" class="pt-8">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-bold text-slate-800">생성된 프리뷰 <span class="text-sm font-normal text-slate-500 ml-2">(사진 위에 텍스트가 얹힌 양식입니다)</span></h3>
+                    <span class="text-sm bg-slate-200 text-slate-600 px-3 py-1 rounded-full font-medium" id="preview-status">대기 중</span>
+                </div>
+                
+                <div id="studio-cards-carousel" class="flex gap-6 overflow-x-auto hide-scroll pb-8 snap-x snap-mandatory px-2 pt-2">
+                    <!-- 기본 플레이스홀더 -->
+                    <div class="w-64 h-80 shrink-0 bg-white rounded-2xl border border-dashed border-slate-300 flex flex-col items-center justify-center text-slate-400 gap-3">
+                        <svg class="w-8 h-8 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        <span class="text-sm">생성 대기</span>
+                    </div>
+                </div>
+
+                <div class="flex justify-end mt-4">
+                    <button onclick="switchTab('publish')" class="bg-slate-800 hover:bg-slate-900 text-white px-6 py-2.5 rounded-xl font-medium transition-all shadow-md">
+                        다음: 인스타 발행하기 👉
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ──────────────────────────────────────────────────────────
+             TAB: 지식 베이스 (Knowledge Base)
+             ────────────────────────────────────────────────────────── -->
+        <section id="tab-knowledge" class="tab-content p-8 md:p-12 max-w-6xl mx-auto space-y-8 relative z-10">
+            <header>
+                <h2 class="text-3xl font-bold tracking-tight text-slate-900">🧠 지식 베이스 학습</h2>
+                <p class="text-slate-500 mt-2">AI 모델에게 브랜드 가이드나 새로운 상식, 톤앤매너를 직접 가르칩니다.</p>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- 새 지식 입력 폼 -->
+                <div class="glass-panel rounded-2xl p-6 border-white/60">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4">새로운 텍스트 정보 주입</h3>
+                    <textarea id="knowledge-input" rows="8" placeholder="예: 우리는 단순히 사진을 복원하는 것이 아니라, 잊혀져간 추억과 감동까지 복원하는 '마음 복원' 서비스를 지향합니다... (AI가 글을 쓸 때 이 사항을 철저히 반영합니다)"
+                        class="w-full p-4 border border-slate-200 rounded-xl text-slate-700 bg-white/50 focus:bg-white transition-colors resize-none mb-4"></textarea>
+                    <button onclick="submitKnowledge()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl font-medium transition-all shadow-lg shadow-emerald-500/25">
+                        정보 학습시키기
+                    </button>
+                </div>
+
+                <!-- 안내 및 리스트 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                            <span>📂</span> 베이스 참조 문서 목록
+                        </h3>
+                        <p class="text-sm text-slate-500 mb-4 leading-relaxed">
+                            운영자가 서버 `data/source_documents` 폴더에 직접 업로드한 파일 목록입니다. 텍스트 생성을 할 때 자동으로 취합되어 AI에게 전달됩니다.
+                        </p>
+                        <ul class="space-y-3">
+                            <li class="flex items-center gap-3 p-3 bg-slate-50 rounded-lg text-sm border border-slate-100">
+                                <span class="bg-blue-100 text-blue-600 p-1.5 rounded-md"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg></span>
+                                <span class="font-medium text-slate-700">04_이용_및_상담_안내.md</span>
+                            </li>
+                            <li class="flex items-center gap-3 p-3 bg-slate-50 rounded-lg text-sm border border-slate-100">
+                                <span class="bg-blue-100 text-blue-600 p-1.5 rounded-md"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg></span>
+                                <span class="font-medium text-slate-700">company_profile.md</span>
+                            </li>
+                            <li class="flex items-center gap-3 p-3 bg-purple-50 rounded-lg text-sm border border-purple-100">
+                                <span class="bg-purple-100 text-purple-600 p-1.5 rounded-md font-bold text-[10px]">JSON</span>
+                                <span class="font-medium text-slate-700">user_knowledge.json (API 주입건)</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ──────────────────────────────────────────────────────────
+             TAB: 발행 및 배포 (Publish)
+             ────────────────────────────────────────────────────────── -->
+        <section id="tab-publish" class="tab-content p-8 md:p-12 max-w-6xl mx-auto space-y-8 relative z-10">
+            <header>
+                <h2 class="text-3xl font-bold tracking-tight text-slate-900">🚀 Instagram 다이렉트 발행</h2>
+                <p class="text-slate-500 mt-2">생성된 카드뉴스와 함께 인스타그램에 바로 업로드합니다.</p>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- 캡션 편집부 -->
+                <div class="glass-panel rounded-2xl p-6 border-white/60 flex flex-col h-full">
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">캡션 및 태그 검토</h3>
+                    <p class="text-sm text-slate-500 mb-4">AI가 작성한 본문을 인스타그램 양식에 맞게 최종 수정하세요.</p>
+                    
+                    <textarea id="caption-text"
+                        class="w-full flex-1 min-h-[250px] p-4 bg-white/60 border border-slate-200 rounded-xl text-slate-700 text-sm focus:bg-white transition-colors resize-none mb-4 shadow-inner"
+                        placeholder="이곳에 캡션이 불러와집니다."></textarea>
+                    
+                    <div id="hashtag-list" class="flex flex-wrap gap-2 mb-6 min-h-[32px] p-4 bg-white/40 rounded-xl border border-slate-100">
+                        <span class="text-sm text-slate-400">생성된 해시태그가 없습니다.</span>
+                    </div>
+
+                    <div class="flex gap-3 mt-auto">
+                        <button onclick="window.location.href='/api/download'" class="flex-1 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 py-3 rounded-xl font-semibold transition-colors flex items-center justify-center gap-2 shadow-sm">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            ZIP 다운로드 (수동)
+                        </button>
+                        <button onclick="publishToInstagram()" class="flex-[1.5] bg-gradient-to-r from-pink-500 via-red-500 to-yellow-500 hover:from-pink-600 hover:to-yellow-600 text-white py-3 rounded-xl font-bold transition-all shadow-lg shadow-pink-500/30 flex items-center justify-center gap-2">
+                            인스타그램 즉시 발행
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 폰 목업 뷰 (모바일 미리보기 느낌) -->
+                <div class="bg-slate-100 rounded-3xl p-6 flex flex-col items-center justify-center border-[8px] border-slate-800 shadow-2xl relative overflow-hidden" style="max-width: 380px; margin: 0 auto; height: 750px;">
+                    <div class="absolute top-2 w-32 h-6 bg-slate-800 rounded-b-xl z-20"></div> <!-- Notch -->
+                    
+                    <div class="w-full bg-white flex flex-col h-full rounded-xl overflow-hidden shadow-sm">
+                        <!-- IG header -->
+                        <div class="p-3 border-b border-slate-100 flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 text-white flex items-center justify-center text-xs font-bold">D</div>
+                            <span class="font-bold text-sm text-slate-900">studio_davinci</span>
+                        </div>
+                        <!-- Mockup Image -->
+                        <div id="mockup-img-container" class="aspect-[4/5] bg-slate-200 w-full relative">
+                            <img id="mockup-image" src="" alt="preview" class="w-full h-full object-cover hidden" onerror="this.style.display='none'" />
+                            <div id="mockup-placeholder" class="absolute inset-0 flex items-center justify-center text-slate-400 text-sm">
+                                미리보기 이미지 대기중...
+                            </div>
+                        </div>
+                        <!-- Text preview -->
+                        <div class="p-3 flex-1 bg-white">
+                            <div class="flex gap-4 mb-2">
+                                <span class="text-xl">❤️</span><span class="text-xl">💬</span><span class="text-xl">✈️</span>
+                            </div>
+                            <p class="text-[12px] text-slate-800 line-clamp-4 leading-relaxed font-medium"><span class="font-bold mr-1">studio_davinci</span><span id="mockup-caption-text">캡션 테스트 내용이 이곳에 표시됩니다.</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ── 글로벌 로딩 오버레이 ── -->
+    <div id="loading-overlay" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[100] flex items-center justify-center">
+        <div class="bg-white rounded-2xl p-8 flex flex-col items-center shadow-2xl w-80">
+            <!-- Pulsing Gradient Spinner -->
+            <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 animate-spin p-1 mb-6">
+                <div class="bg-white w-full h-full rounded-full"></div>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800 mb-2">AI 컨텐츠 생성 중...</h3>
+            <p class="text-sm text-slate-500 text-center leading-relaxed">대본 기획, 이미지 렌더링, 최종 조판까지 완료하는 데 약 1~2분이 소요됩니다.<br>(이미지 생성 모델 호출로 다소 시간이 걸릴 수 있습니다)</p>
+            <div class="w-full bg-slate-100 h-1.5 rounded-full mt-6 overflow-hidden">
+                <div class="w-1/2 bg-blue-500 h-full rounded-full animate-pulse blur-[1px]"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── 이미지 확대 모달 (Image Zoom Modal) ── -->
+    <div id="image-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-[200] flex items-center justify-center p-4">
+        <!-- 닫기 버튼 -->
+        <button onclick="closeImageModal()" class="absolute top-6 right-6 text-white/60 hover:text-white transition-colors z-[210] p-2">
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+        <!-- 이전 버튼 -->
+        <button onclick="navigateModal(-1); event.stopPropagation();" id="modal-btn-prev" class="absolute left-4 md:left-12 text-white/70 hover:text-white transition-all transform hover:scale-110 z-[210] p-4 bg-white/10 hover:bg-white/20 rounded-full backdrop-blur-sm">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+        </button>
+        
+        <img id="modal-expanded-img" src="" class="max-h-[90vh] max-w-full rounded-2xl shadow-2xl transition-all duration-300 transform scale-95" alt="Expanded Image" onclick="event.stopPropagation()" />
+        
+        <!-- 다음 버튼 -->
+        <button onclick="navigateModal(1); event.stopPropagation();" id="modal-btn-next" class="absolute right-4 md:right-12 text-white/70 hover:text-white transition-all transform hover:scale-110 z-[210] p-4 bg-white/10 hover:bg-white/20 rounded-full backdrop-blur-sm">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+        </button>
+
+        <!-- 배경 클릭 시 닫기 -->
+        <div class="absolute inset-0 z-[205] cursor-zoom-out" onclick="closeImageModal()"></div>
+    </div>
+
+    <!-- ── 스크립트 로직 ── -->
+    <script>
+        let currentTimestamp = 0;
+
+        // 화면 탭 전환 로직
+        function switchTab(tabId) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            // Remove active styling from all nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-blue-600', 'bg-blue-50', 'font-semibold');
+                btn.classList.add('text-slate-600', 'font-medium', 'hover:bg-slate-50');
+            });
+
+            // Show selected tab
+            document.getElementById('tab-' + tabId).classList.add('active');
+            // Add active styling to selected nav button
+            const activeBtn = document.getElementById('nav-' + tabId);
+            activeBtn.classList.add('text-blue-600', 'bg-blue-50', 'font-semibold');
+            activeBtn.classList.remove('text-slate-600', 'font-medium', 'hover:bg-slate-50');
+
+            // If switching to Publish tab, sync the caption to mockup
+            if(tabId === 'publish') {
+                document.getElementById('mockup-caption-text').innerText = document.getElementById('caption-text').value;
+            }
+        }
+
+        // 컨텐츠 블러오기 로직 (공유)
+        async function loadContent() {
+            try {
+                const res = await fetch('/api/content');
+                if (res.ok) {
+                    const data = await res.json();
+                    renderUI(data);
+                }
+            } catch(e) { console.log("No initial content"); }
+        }
+
+        // 컨텐츠를 각 탭의 뷰에 세팅 (Home, Studio, Publish)
+        function renderUI(data) {
+            currentTimestamp = new Date().getTime();
+            
+            // 1. Studio Tab Carousel
+            const studioGrid = document.getElementById('studio-cards-carousel');
+            // 2. Home Tab Preview
+            const homeGrid = document.getElementById('home-recent-cards');
+            
+            let studioHtml = '';
+            let homeHtml = '';
+
+            for (let i = 1; i <= 5; i++) {
+                const imgUrl = `/output/card_${i}.png?t=${currentTimestamp}`;
+                
+                // Studio card style (larger, clickable)
+                studioHtml += `
+                    <div onclick="openImageModal(${i})" class="w-72 shrink-0 aspect-[4/5] rounded-2xl overflow-hidden shadow-lg shadow-slate-200/50 border border-slate-200 snap-center relative group cursor-zoom-in">
+                        <img src="${imgUrl}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" alt="card ${i}"/>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center p-4">
+                            <span class="text-white text-sm font-bold border border-white/30 rounded-xl px-4 py-2 backdrop-blur-sm bg-black/40 shadow-lg">확대 보기 🔍</span>
+                        </div>
+                    </div>`;
+                
+                // Home card style (smaller thumbnail)
+                homeHtml += `
+                    <div class="w-40 shrink-0 aspect-[4/5] rounded-xl overflow-hidden shadow-sm border border-slate-200 snap-center hover:shadow-md transition-all cursor-pointer" onclick="switchTab('studio')">
+                        <img src="${imgUrl}" class="w-full h-full object-cover" alt="card ${i}"/>
+                    </div>`;
+            }
+            
+            studioGrid.innerHTML = studioHtml;
+            homeGrid.innerHTML = homeHtml;
+            document.getElementById('preview-status').innerText = '최근 생성 완료';
+            document.getElementById('preview-status').classList.remove('bg-slate-200', 'text-slate-600');
+            document.getElementById('preview-status').classList.add('bg-emerald-100', 'text-emerald-700');
+
+            // 3. Publish Tab Texts
+            document.getElementById('caption-text').value = data.caption || '';
+            const tags = data.hashtags || [];
+            document.getElementById('hashtag-list').innerHTML = tags.map(tag =>
+                `<span class="bg-blue-50 text-blue-600 px-3 py-1 rounded-lg text-xs font-bold border border-blue-100 shadow-sm">${tag}</span>`
+            ).join('');
+
+            // Set mockup image
+            const mockImg = document.getElementById('mockup-image');
+            mockImg.src = `/output/card_1.png?t=${currentTimestamp}`;
+            mockImg.classList.remove('hidden');
+            document.getElementById('mockup-placeholder').classList.add('hidden');
+            document.getElementById('mockup-caption-text').innerText = data.caption || '';
+        }
+
+        // 지식 생성
+        async function startGenerate() {
+            const topic = document.getElementById('topic-input').value.trim();
+            if (!topic) { alert('발행할 주제나 힌트를 입력해주세요!'); return; }
+            
+            document.getElementById('loading-overlay').classList.remove('hidden');
+            try {
+                const res = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || '생성 오류 발생');
+                renderUI(data.content);
+                alert('✨ 성공적으로 카드뉴스가 생성되었습니다!');
+            } catch (err) {
+                alert('생성 실패: ' + err.message);
+            } finally {
+                document.getElementById('loading-overlay').classList.add('hidden');
+            }
+        }
+
+        // 지식 주입
+        async function submitKnowledge() {
+            const txt = document.getElementById('knowledge-input').value.trim();
+            if (!txt) return;
+            try {
+                const res = await fetch('/api/knowledge', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ new_knowledge: txt })
+                });
+                const data = await res.json();
+                if(data.success) {
+                    alert('지식이 AI에 주입되었습니다! 다음 생성 시부터 이 톤앤매너/정보가 자동 반영됩니다.');
+                    document.getElementById('knowledge-input').value = '';
+                }
+            } catch(e) { alert('오류: ' + e.message); }
+        }
+
+        // 인스타 발행 API (기존)
+        async function publishToInstagram() {
+            const caption = document.getElementById('caption-text').value;
+            // 태그는 별도로 안보내도 caption 박스에 복붙했으니 텍스트 그대로 쓰거나 로직 맞춤
+            if(!confirm("현재 카드를 인스타그램에 바로 업로드하시겠습니까?")) return;
+            
+            try {
+                // UI상 로딩 띄우기 (간략)
+                const res = await fetch('/api/publish', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ caption: caption })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error);
+                alert('🎉 인스타그램 발행 성공! (Post ID: ' + data.post_id + ')');
+            } catch(e) {
+                alert('발행 실패: ' + e.message + '\n\n(.env에 인스타 속성을 세팅해야 완벽 작동합니다)');
+            }
+        }
+
+        // 이미지 확대 모달 로직 (캐러셀 기능 추가)
+        let currentModalIndex = 1;
+
+        function openImageModal(index) {
+            currentModalIndex = index;
+            updateModalImage();
+            
+            const modal = document.getElementById('image-modal');
+            const img = document.getElementById('modal-expanded-img');
+            modal.classList.remove('hidden');
+            // 애니메이션 딜레이
+            setTimeout(() => { img.classList.add('scale-100'); img.classList.remove('scale-95'); }, 10);
+        }
+
+        function navigateModal(dir) {
+            currentModalIndex += dir;
+            if(currentModalIndex < 1) currentModalIndex = 1;
+            if(currentModalIndex > 5) currentModalIndex = 5;
+            updateModalImage();
+        }
+
+        function updateModalImage() {
+            const img = document.getElementById('modal-expanded-img');
+            
+            // 페이드 효과
+            img.style.opacity = '0.7';
+            setTimeout(() => {
+                img.src = `/output/card_${currentModalIndex}.png?t=${currentTimestamp}`;
+                img.style.opacity = '1';
+            }, 100);
+
+            // 첫페이지/끝페이지 화살표 숨김 제어
+            document.getElementById('modal-btn-prev').style.visibility = (currentModalIndex === 1) ? 'hidden' : 'visible';
+            document.getElementById('modal-btn-next').style.visibility = (currentModalIndex === 5) ? 'hidden' : 'visible';
+        }
+
+        function closeImageModal() {
+            const modal = document.getElementById('image-modal');
+            const img = document.getElementById('modal-expanded-img');
+            img.classList.remove('scale-100');
+            img.classList.add('scale-95');
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
+        }
+
+        // 키보드 방향키 및 ESC 동작 지원
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('image-modal');
+            if (!modal.classList.contains('hidden')) {
+                if (e.key === 'ArrowLeft') navigateModal(-1);
+                if (e.key === 'ArrowRight') navigateModal(1);
+                if (e.key === 'Escape') closeImageModal();
+            }
+        });
+
+        // 초기 시작
+        window.onload = loadContent;
+
+        // 캡션 텍스트 박스 실시간 동기화
+        document.getElementById('caption-text').addEventListener('input', function(e) {
+            document.getElementById('mockup-caption-text').innerText = e.target.value;
+        });
+    </script>
+</body>
+</html>

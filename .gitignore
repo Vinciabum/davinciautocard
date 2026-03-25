@@ -1,0 +1,7 @@
+node_modules/
+.env
+.claude/
+*.log
+output/*.png
+output/*.jpg
+.DS_Store
